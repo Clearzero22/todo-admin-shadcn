@@ -4,6 +4,7 @@ import {
   Monitor,
   Bug,
   ListTodo,
+  CheckSquare,
   FileX,
   HelpCircle,
   Lock,
@@ -61,6 +62,11 @@ export const sidebarData: SidebarData = {
           title: 'Tasks',
           url: '/tasks',
           icon: ListTodo,
+        },
+        {
+          title: 'Todo List',
+          url: '/todolist',
+          icon: CheckSquare,
         },
         {
           title: 'Apps',
