@@ -6,7 +6,7 @@ let todos: Todo[] = [
   {
     id: '1',
     title: 'Complete project documentation',
-    description: 'Write comprehensive documentation for the new features',
+    description: 'Write comprehensive documentation for the new features {timestamp:1733010000000}',
     completed: false,
     priority: 'high',
     dueDate: '2024-12-01',
@@ -16,7 +16,7 @@ let todos: Todo[] = [
   {
     id: '2',
     title: 'Review pull requests',
-    description: 'Check and approve pending PRs',
+    description: 'Check and approve pending PRs {timestamp:1732989600000}',
     completed: true,
     priority: 'medium',
     dueDate: '2024-11-25',
@@ -26,7 +26,7 @@ let todos: Todo[] = [
   {
     id: '3',
     title: 'Update dependencies',
-    description: 'Update all npm packages to latest versions',
+    description: 'Update all npm packages to latest versions. Due {timestamp:1733425200000}',
     completed: false,
     priority: 'low',
     dueDate: '2024-12-15',

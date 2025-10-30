@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import type { Todo } from '../data/schema'
+import { TimeDisplayText } from './time-display-text'
 
 interface TodoItemProps {
   todo: Todo
@@ -70,8 +71,8 @@ export function TodoItem({ todo, onToggleComplete, onDelete }: TodoItemProps) {
               </Badge>
             </div>
             {todo.description && (
-              <CardDescription className="text-sm">
-                {todo.description}
+              <CardDescription className="text-sm whitespace-pre-wrap">
+                <TimeDisplayText description={todo.description} />
               </CardDescription>
             )}
           </div>

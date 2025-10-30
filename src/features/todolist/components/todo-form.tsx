@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CalendarIcon } from 'lucide-react'
+import { CalendarIcon, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -38,6 +38,8 @@ import {
 import { cn } from '@/lib/utils'
 import { format } from 'date-fns'
 import { createTodoSchema, type CreateTodo } from '../data/schema'
+import { TimePicker } from './time-picker'
+import { useTimeInput } from '../hooks/use-time-input'
 
 interface TodoFormProps {
   onSubmit: (data: CreateTodo) => void
@@ -47,6 +49,7 @@ interface TodoFormProps {
 export function TodoForm({ onSubmit, children }: TodoFormProps) {
   const [open, setOpen] = useState(false)
   const [date, setDate] = useState<Date>()
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const form = useForm<CreateTodo>({
     resolver: zodResolver(createTodoSchema),
@@ -56,6 +59,22 @@ export function TodoForm({ onSubmit, children }: TodoFormProps) {
       priority: 'medium',
       completed: false,
     },
+  })
+
+  // 时间插入功能
+  const {
+    showTimePicker,
+    pickerPosition,
+    recommendedShortcuts,
+    handleInputChange,
+    handleKeyDown,
+    insertTime,
+    closeTimePicker
+  } = useTimeInput({
+    onTimeInsert: (newValue) => {
+      form.setValue('description', newValue)
+    },
+    textareaRef
   })
 
   const handleSubmit = (data: CreateTodo) => {
@@ -99,12 +118,34 @@ export function TodoForm({ onSubmit, children }: TodoFormProps) {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel className="flex items-center gap-2">
+                    Description
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      按 / 插入时间
+                    </div>
+                  </FormLabel>
                   <FormControl>
-                    <Textarea
-                      placeholder="Enter todo description (optional)"
-                      {...field}
-                    />
+                    <div className="relative">
+                      <Textarea
+                        ref={textareaRef}
+                        placeholder="Enter todo description (optional). 输入 / 可插入时间戳"
+                        value={field.value}
+                        onChange={(e) => {
+                          field.onChange(e)
+                          handleInputChange(e)
+                        }}
+                        onKeyDown={handleKeyDown}
+                      />
+                      {showTimePicker && (
+                        <TimePicker
+                          position={pickerPosition}
+                          shortcuts={recommendedShortcuts}
+                          onSelectTime={insertTime}
+                          onClose={closeTimePicker}
+                        />
+                      )}
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
