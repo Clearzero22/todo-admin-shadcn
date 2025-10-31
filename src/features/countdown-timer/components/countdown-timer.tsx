@@ -313,7 +313,7 @@ export function CountdownTimer() {
             {/* Timer Status */}
             <div className="flex items-center justify-between text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
-                <div className={`h-3 w-3 rounded-full ${isRunning ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`}></div>
+                <div className={`h-3 w-3 rounded-full ${isRunning ? 'bg-green-500 animate-pulse dark:bg-green-400' : 'bg-muted'}`}></div>
                 <span>{isRunning ? 'Running' : 'Paused'}</span>
               </div>
               {timerMode === 'countdown' && (

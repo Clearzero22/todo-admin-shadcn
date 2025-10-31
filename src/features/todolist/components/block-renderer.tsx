@@ -74,14 +74,14 @@ export function BlockRenderer({ block, className }: BlockRendererProps) {
       
       case 'quote':
         return (
-          <blockquote className="border-l-4 border-gray-300 pl-4 italic text-gray-600 my-2">
+          <blockquote className="border-l-4 border-border pl-4 italic text-muted-foreground my-2">
             {block.content}
           </blockquote>
         )
       
       case 'code':
         return (
-          <pre className="bg-gray-100 p-3 rounded-md overflow-x-auto my-2 text-sm">
+          <pre className="bg-muted p-3 rounded-md overflow-x-auto my-2 text-sm dark:bg-card">
             <code>{block.content}</code>
           </pre>
         )
