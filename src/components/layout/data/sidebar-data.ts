@@ -22,6 +22,7 @@ import {
   AudioWaveform,
   Command,
   GalleryVerticalEnd,
+  Clock,
 } from 'lucide-react'
 import { ClerkLogo } from '@/assets/clerk-logo'
 import { type SidebarData } from '../types'
@@ -67,6 +68,11 @@ export const sidebarData: SidebarData = {
           title: 'Todo List',
           url: '/todolist',
           icon: CheckSquare,
+        },
+        {
+          title: 'Countdown Timer',
+          url: '/countdown',
+          icon: Clock,
         },
         {
           title: 'Apps',
