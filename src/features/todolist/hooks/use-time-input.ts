@@ -105,8 +105,8 @@ export function useTimeInput({ onTimeInsert, textareaRef }: UseTimeInputOptions)
     const value = textarea.value
     const { start, end } = triggerCharRef.current
     
-    // Use a readable time format with explicit date for clarity
-    const timeString = formatTimeDisplay(shortcut.getDate(), { showSeconds: false, includeDate: true })
+    // Use a readable time format with explicit date and no relative time for clarity
+    const timeString = formatTimeDisplay(shortcut.getDate(), { showSeconds: false, showRelative: false, includeDate: true })
     const newValue = value.substring(0, start) + timeString + value.substring(end)
     
     // 更新文本域的值
