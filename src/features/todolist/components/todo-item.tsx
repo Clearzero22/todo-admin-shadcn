@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
-import { Calendar, Check, MoreHorizontal, Trash2 } from 'lucide-react'
+import { Calendar, Check, MoreHorizontal, Trash2, Edit3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -18,13 +18,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+import { Input } from '@/components/ui/input'
 import type { Todo } from '../data/schema'
 import { TimeDisplayText } from './time-display-text'
+import { BlockRenderer } from './block-renderer'
 
 interface TodoItemProps {
   todo: Todo
   onToggleComplete: (id: string) => void
   onDelete: (id: string) => void
+  onUpdate: (id: string, updates: Partial<Todo>) => void
 }
 
 const priorityColors = {
@@ -33,8 +36,19 @@ const priorityColors = {
   high: 'bg-red-100 text-red-800 border-red-200',
 }
 
-export function TodoItem({ todo, onToggleComplete, onDelete }: TodoItemProps) {
+interface TodoItemProps {
+  todo: Todo
+  onToggleComplete: (id: string) => void
+  onDelete: (id: string) => void
+  onUpdate: (id: string, updates: Partial<Todo>) => void
+}
+
+export function TodoItem({ todo, onToggleComplete, onDelete, onUpdate }: TodoItemProps) {
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isEditingTitle, setIsEditingTitle] = useState(false)
+  const [editTitle, setEditTitle] = useState(todo.title)
+  const [isEditingDescription, setIsEditingDescription] = useState(false)
+  const [editDescription, setEditDescription] = useState(todo.description || '')
 
   const handleDelete = async () => {
     setIsDeleting(true)
@@ -42,6 +56,30 @@ export function TodoItem({ todo, onToggleComplete, onDelete }: TodoItemProps) {
       await onDelete(todo.id)
     } finally {
       setIsDeleting(false)
+    }
+  }
+
+  const handleSaveTitle = async () => {
+    if (editTitle.trim() !== todo.title) {
+      await onUpdate(todo.id, { title: editTitle })
+    }
+    setIsEditingTitle(false)
+  }
+
+  const handleSaveDescription = async () => {
+    if (editDescription !== (todo.description || '')) {
+      await onUpdate(todo.id, { description: editDescription })
+    }
+    setIsEditingDescription(false)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent, saveFunction: () => void) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      saveFunction()
+    } else if (e.key === 'Escape') {
+      setIsEditingTitle(false)
+      setIsEditingDescription(false)
     }
   }
 
@@ -60,19 +98,91 @@ export function TodoItem({ todo, onToggleComplete, onDelete }: TodoItemProps) {
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className={cn(
-                'font-medium truncate',
-                todo.completed && 'line-through text-muted-foreground'
-              )}>
-                {todo.title}
-              </h3>
+              {isEditingTitle ? (
+                <div className="flex flex-1 items-center gap-2">
+                  <Input
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(e, handleSaveTitle)}
+                    onBlur={handleSaveTitle}
+                    autoFocus
+                    className="h-7 px-2 py-1 text-base font-medium"
+                  />
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleSaveTitle}
+                    className="h-7 w-7 p-0"
+                  >
+                    <Check className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <h3 
+                    className={cn(
+                      'font-medium truncate cursor-text',
+                      todo.completed && 'line-through text-muted-foreground'
+                    )}
+                    onClick={() => setIsEditingTitle(true)}
+                  >
+                    {todo.title}
+                  </h3>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 w-7 p-0 ml-auto"
+                    onClick={() => setIsEditingTitle(true)}
+                  >
+                    <Edit3 className="h-4 w-4" />
+                  </Button>
+                </>
+              )}
               <Badge variant="outline" className={cn('text-xs', priorityColors[todo.priority])}>
                 {todo.priority}
               </Badge>
             </div>
-            {todo.description && (
-              <CardDescription className="text-sm whitespace-pre-wrap">
+            {isEditingDescription ? (
+              <div className="mt-2">
+                <Input
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  onKeyDown={(e) => handleKeyDown(e, handleSaveDescription)}
+                  onBlur={handleSaveDescription}
+                  autoFocus
+                  className="text-sm"
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleSaveDescription}
+                  className="h-6 w-6 p-0 mt-1"
+                >
+                  <Check className="h-3 w-3" />
+                </Button>
+              </div>
+            ) : todo.blocks && todo.blocks.length > 0 ? (
+              <div 
+                className="text-sm cursor-text mt-2"
+                onClick={() => setIsEditingDescription(true)}
+              >
+                {todo.blocks.map((block, index) => (
+                  <BlockRenderer key={block.id || index} block={block} />
+                ))}
+              </div>
+            ) : todo.description ? (
+              <CardDescription 
+                className="text-sm whitespace-pre-wrap cursor-text"
+                onClick={() => setIsEditingDescription(true)}
+              >
                 <TimeDisplayText description={todo.description} />
+              </CardDescription>
+            ) : (
+              <CardDescription 
+                className="text-sm text-muted-foreground cursor-pointer italic"
+                onClick={() => setIsEditingDescription(true)}
+              >
+                Add description...
               </CardDescription>
             )}
           </div>
@@ -83,6 +193,14 @@ export function TodoItem({ todo, onToggleComplete, onDelete }: TodoItemProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => setIsEditingTitle(true)}
+                className="cursor-pointer"
+              >
+                <Edit3 className="mr-2 h-4 w-4" />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => onToggleComplete(todo.id)}
                 className="cursor-pointer"

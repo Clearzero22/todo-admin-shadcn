@@ -12,7 +12,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TodoForm } from './todo-form'
 import { TodoItem } from './todo-item'
-import { getTodos, createTodo, toggleTodoComplete, deleteTodo } from '../data/todos'
+import { getTodos, createTodo, toggleTodoComplete, deleteTodo, updateTodo } from '../data/todos'
 import type { Todo, CreateTodo } from '../data/schema'
 import { toast } from 'sonner'
 
@@ -54,6 +54,20 @@ export function TodoList() {
       setTodos(prev =>
         prev.map(todo =>
           todo.id === id ? { ...todo, completed: !todo.completed } : todo
+        )
+      )
+      toast.success('Todo updated successfully')
+    } catch (_error) {
+      toast.error('Failed to update todo')
+    }
+  }
+
+  const handleUpdateTodo = async (id: string, updates: Partial<Todo>) => {
+    try {
+      const updatedTodo = await updateTodo(id, updates)
+      setTodos(prev =>
+        prev.map(todo =>
+          todo.id === id ? updatedTodo : todo
         )
       )
       toast.success('Todo updated successfully')
@@ -197,6 +211,7 @@ export function TodoList() {
                   todo={todo}
                   onToggleComplete={handleToggleComplete}
                   onDelete={handleDelete}
+                  onUpdate={handleUpdateTodo}
                 />
               ))}
             </div>
@@ -219,6 +234,7 @@ export function TodoList() {
                   todo={todo}
                   onToggleComplete={handleToggleComplete}
                   onDelete={handleDelete}
+                  onUpdate={handleUpdateTodo}
                 />
               ))}
             </div>
@@ -241,6 +257,7 @@ export function TodoList() {
                   todo={todo}
                   onToggleComplete={handleToggleComplete}
                   onDelete={handleDelete}
+                  onUpdate={handleUpdateTodo}
                 />
               ))}
             </div>
