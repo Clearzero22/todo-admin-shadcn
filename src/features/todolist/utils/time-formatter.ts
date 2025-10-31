@@ -4,6 +4,7 @@ export interface TimeFormatOptions {
   showSeconds?: boolean
   showRelative?: boolean
   compact?: boolean
+  includeDate?: boolean  // Explicitly include date even for same day
 }
 
 const TIME_EMOJI = '🕐'
@@ -12,7 +13,7 @@ const TIME_EMOJI = '🕐'
  * 格式化时间显示
  */
 export function formatTimeDisplay(date: Date, options: TimeFormatOptions = {}): string {
-  const { showSeconds = false, showRelative = true, compact = false } = options
+  const { showSeconds = false, showRelative = true, compact = false, includeDate = false } = options
   
   const now = new Date()
   
@@ -27,6 +28,14 @@ export function formatTimeDisplay(date: Date, options: TimeFormatOptions = {}): 
   }
   
   let timeFormat = showSeconds ? 'HH:mm:ss' : 'HH:mm'
+  
+  // If includeDate is true, always show the full date regardless of day
+  if (includeDate) {
+    if (compact) {
+      return `${TIME_EMOJI} ${format(date, 'yyyy-MM-dd HH:mm')}`
+    }
+    return `${TIME_EMOJI} ${format(date, 'yyyy年MM月dd日 HH:mm')}`
+  }
   
   if (isToday(date)) {
     return `${TIME_EMOJI} 今天 ${format(date, timeFormat)}`
@@ -102,6 +111,8 @@ export function extractTimeStamps(text: string): string[] {
 
 /**
  * 处理描述文本，替换时间戳为React组件
+ * Processes {timestamp:1733010000000} format if present in description
+ * For now, if there are no timestamp formats, returns as-is
  */
 export function processDescriptionWithTimeReact(description: string): React.ReactNode {
   const parts = []
@@ -131,11 +142,17 @@ export function processDescriptionWithTimeReact(description: string): React.Reac
     parts.push(description.substring(lastIndex))
   }
   
+  // If no special timestamp formats were found, return as single string
+  if (parts.length === 1 && typeof parts[0] === 'string') {
+    return parts[0]
+  }
+  
   return parts
 }
 
 /**
  * 处理描述文本，替换时间戳为格式化显示（纯文本版本）
+ * Still processes {timestamp:1733010000000} format if present in description
  */
 export function processDescriptionWithTime(description: string): string {
   let processed = description

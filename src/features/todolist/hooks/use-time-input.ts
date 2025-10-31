@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { TimeShortcut, getRecommendedTimeShortcuts, timeShortcuts } from '../utils/time-shortcuts'
-import { formatTimeForStorage } from '../utils/time-formatter'
+import { formatTimeForStorage, formatTimeDisplay } from '../utils/time-formatter'
 
 interface UseTimeInputOptions {
   onTimeInsert: (timeString: string) => void
@@ -105,7 +105,8 @@ export function useTimeInput({ onTimeInsert, textareaRef }: UseTimeInputOptions)
     const value = textarea.value
     const { start, end } = triggerCharRef.current
     
-    const timeString = formatTimeForStorage(shortcut.getDate())
+    // Use a readable time format with explicit date for clarity
+    const timeString = formatTimeDisplay(shortcut.getDate(), { showSeconds: false, includeDate: true })
     const newValue = value.substring(0, start) + timeString + value.substring(end)
     
     // 更新文本域的值
